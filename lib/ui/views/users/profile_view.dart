@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_heatmap_calendar/flutter_heatmap_calendar.dart';
 import 'package:problem_solving_dashboard/enums.dart';
 import 'package:problem_solving_dashboard/helper_methods.dart';
+import 'package:problem_solving_dashboard/services/in_memory_service.dart';
 import 'package:problem_solving_dashboard/ui/widgets/bidirectional_scroll_widget.dart';
 import 'package:problem_solving_dashboard/ui/widgets/charts/pie_chart_widget.dart';
 import 'package:problem_solving_dashboard/ui/widgets/custom_card.dart';
@@ -33,6 +34,7 @@ class _ProfileViewState extends State<ProfileView> {
   late GetUserByUsernameViewModel readGetUserByUsernameViewModel;
   late GetUserStatisticsViewModel readGetUserStatisticsViewModel,
       watchGetUserStatisticsViewModel;
+  late InMemoryService inMemoryService;
   UserModel? user;
 
   @override
@@ -42,6 +44,7 @@ class _ProfileViewState extends State<ProfileView> {
     readUpdateUserViewModel = context.read<UpdateUserViewModel>();
     readGetUserByUsernameViewModel = context.read<GetUserByUsernameViewModel>();
     readGetUserStatisticsViewModel = context.read<GetUserStatisticsViewModel>();
+    inMemoryService = context.read<InMemoryService>();
   }
 
   @override
@@ -60,14 +63,13 @@ class _ProfileViewState extends State<ProfileView> {
       readGetUserStatisticsViewModel.getUserStatistics(user?.userID ?? -1);
     }
 
-    String? textLoading =
-        (watchGetUserByUsernameViewModel.isLoading
-            ? "Loading user info ..."
-            : watchUpdateUserViewModel.isLoading
+    String? textLoading = (watchGetUserByUsernameViewModel.isLoading
+        ? "Loading user info ..."
+        : watchUpdateUserViewModel.isLoading
             ? "Updating user info ..."
             : watchGetUserStatisticsViewModel.state.isLoading
-            ? "Loading user statistics ..."
-            : null);
+                ? "Loading user statistics ..."
+                : null);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -75,17 +77,17 @@ class _ProfileViewState extends State<ProfileView> {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
       ),
-      body:
-          (textLoading != null
-              ? SizedBox(
-                width: double.infinity,
-                child: CustomProgressIndicator(text: textLoading),
-              )
-              : _buildBody()),
+      body: (textLoading != null
+          ? SizedBox(
+              width: double.infinity,
+              child: CustomProgressIndicator(text: textLoading),
+            )
+          : _buildBody()),
     );
   }
 
   Widget _buildBody() {
+    bool isForLoggedUser = user!.username == inMemoryService.getUsername();
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Row(
@@ -95,18 +97,17 @@ class _ProfileViewState extends State<ProfileView> {
             userStatistics:
                 watchGetUserStatisticsViewModel.state.userStatisticsModel!,
             user: user!,
-            onClearImage:
-                user!.role != UserRoles.System
-                    ? null
-                    : () async {
-                      await onClearImage();
-                    },
-            onEditImage:
-                user!.role != UserRoles.System
-                    ? null
-                    : () async {
-                      await onEditImage();
-                    },
+            onClearImage: isForLoggedUser == false
+                ? null
+                : () async {
+                    await onClearImage();
+                  },
+            onEditImage: isForLoggedUser == false
+                ? null
+                : () async {
+                    await onEditImage();
+                  },
+            showChangePasswordSection: isForLoggedUser,
           ),
           SizedBox(width: 16),
           Expanded(
@@ -141,8 +142,7 @@ class _ProfileViewState extends State<ProfileView> {
     return CustomCard(
       title: "NO. Solved Problems By Tag",
       child: PieChartWidget(
-        data:
-            userStatistics?.numberOfSolvedProblemsByTag
+        data: userStatistics?.numberOfSolvedProblemsByTag
                 .map((e) => PieDataItem(x: e.item1, y: e.item2))
                 .toList() ??
             [],
@@ -156,8 +156,7 @@ class _ProfileViewState extends State<ProfileView> {
     return CustomCard(
       title: "NO. Solved Problems By Difficulty",
       child: PieChartWidget(
-        data:
-            userStatistics?.numberOfSolvedProblemsByDifficulty
+        data: userStatistics?.numberOfSolvedProblemsByDifficulty
                 .map(
                   (e) => PieDataItem(
                     x: e.item1,
@@ -177,8 +176,7 @@ class _ProfileViewState extends State<ProfileView> {
     return CustomCard(
       title: "NO. Submissions By Status",
       child: PieChartWidget(
-        data:
-            userStatistics?.numberOfSubmissionsByStatus
+        data: userStatistics?.numberOfSubmissionsByStatus
                 .map(
                   (e) => PieDataItem(
                     x: e.item1,

@@ -8,6 +8,7 @@ import 'package:problem_solving_dashboard/models/users/user_model.dart';
 class _Endpoints {
   String login = "api/v1/auth/login?role=system";
   String updateUser = "api/v1/users";
+  String changePassword = "api/v1/auth/change-password";
 
   String getUserByID(int userID) => "api/v1/users/id/$userID";
   String getUserByUsername(String username) => "api/v1/users/username/$username";
@@ -66,6 +67,14 @@ class UserApiService {
     }
 
     await dio.put(endpoints.updateUser,data: formData);
+  }
+
+  Future<void> changePassword(String oldPassword,String newPassword) async {
+    Map<String,dynamic> data = {
+      "oldPassword" : oldPassword,
+      "newPassword" : newPassword,
+    };
+    await dio.put(endpoints.changePassword,data: data);
   }
 
   Future<UserModel> getUserByID(int userID) async {

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_heatmap_calendar/flutter_heatmap_calendar.dart';
 import 'package:problem_solving_dashboard/ui/widgets/custom_error_widget.dart';
@@ -23,8 +21,8 @@ class UserActivityStatisticsWidget extends StatefulWidget {
 class _UserActivityStatisticsWidgetState
     extends State<UserActivityStatisticsWidget> {
   late GetUserActivityStatisticsViewModel
-  readGetUserActivityStatisticsViewModel,
-  watchGetUserActivityStatisticsViewModel;
+      readGetUserActivityStatisticsViewModel,
+      watchGetUserActivityStatisticsViewModel;
 
   @override
   void initState() {
@@ -45,28 +43,32 @@ class _UserActivityStatisticsWidgetState
 
     return watchGetUserActivityStatisticsViewModel.state.isLoading
         ? SizedBox(
-          width: double.infinity,
-          child: CustomProgressIndicator(
-            text: "Loading user activity statistics ...",
-          ),
-        )
+            width: double.infinity,
+            child: CustomProgressIndicator(
+              text: "Loading user activity statistics ...",
+            ),
+          )
         : watchGetUserActivityStatisticsViewModel.state.error != null
-        ? CustomErrorWidget(
-          title: "Failed Loading user activity statistics",
-          content:
-              watchGetUserActivityStatisticsViewModel.state.error.toString(),
-          onRetryTap: () {
-            readGetUserActivityStatisticsViewModel.getUserActivityStatistics(
-              widget.userID,
-            );
-          },
-        )
-        : _buildBody();
+            ? CustomErrorWidget(
+                title: "Failed Loading user activity statistics",
+                content: watchGetUserActivityStatisticsViewModel.state.error
+                    .toString(),
+                onRetryTap: () {
+                  readGetUserActivityStatisticsViewModel
+                      .getUserActivityStatistics(
+                    widget.userID,
+                  );
+                },
+              )
+            : _buildBody();
   }
 
   Widget _buildBody() {
-    var activity = watchGetUserActivityStatisticsViewModel.state.userActivityStatisticsModel!.activity;
-    Map<DateTime,int> activityMap = Map.fromEntries(activity.map((e) => MapEntry(e.date, e.level)));
+    var activity = watchGetUserActivityStatisticsViewModel
+        .state.userActivityStatisticsModel!.activity;
+    Map<DateTime, int> activityMap =
+        Map.fromEntries(activity.map((e) => MapEntry(e.date, e.level)));
+
     return CustomCard(
       title: "Daily Activity",
       child: Center(
@@ -74,11 +76,18 @@ class _UserActivityStatisticsWidgetState
           child: HeatMap(
             datasets: activityMap,
             startDate: DateTime(2025, 1, 1),
-            colorMode: ColorMode.opacity,
+            colorMode: ColorMode.color,
             scrollable: true,
             borderRadius: 4,
             defaultColor: Colors.grey.shade200,
-            colorsets: {0: Colors.blue},
+            colorsets: {
+              0: Colors.blue.shade50,
+              1: Colors.blue.shade100,
+              2: Colors.blue.shade200,
+              3: Colors.blue.shade300,
+              4: Colors.blue.shade400,
+              5: Colors.blue.shade500,
+            },
             onClick: (value) {
               if (activityMap[value] == null) return;
               ScaffoldMessenger.of(context).showSnackBar(

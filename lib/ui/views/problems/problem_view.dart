@@ -5,6 +5,7 @@ import 'package:problem_solving_dashboard/helper_methods.dart';
 import 'package:problem_solving_dashboard/models/problems/problem_model.dart';
 import 'package:problem_solving_dashboard/models/submissions/submit_model.dart';
 import 'package:problem_solving_dashboard/models/test_cases/test_case_model.dart';
+import 'package:problem_solving_dashboard/services/problem_api_service.dart';
 import 'package:problem_solving_dashboard/services/submission_api_service.dart';
 import 'package:problem_solving_dashboard/ui/views/problems/add_new_and_update_problem_view.dart';
 import 'package:problem_solving_dashboard/ui/widgets/custom_error_widget.dart';
@@ -37,6 +38,7 @@ class ProblemView extends StatefulWidget {
 
 class _ProblemViewState extends State<ProblemView> {
   late UserApiService userApiService;
+  late ProblemApiService problemApiService;
   ProblemModel? problem;
   late SubmitModel submitModel;
   late GetCompilersViewModel readGetCompilersViewModel;
@@ -52,6 +54,7 @@ class _ProblemViewState extends State<ProblemView> {
     readGetCompilersViewModel = context.read<GetCompilersViewModel>();
     readGetCompilersViewModel.loadCompilers();
     userApiService = context.read<UserApiService>();
+    problemApiService = context.read<ProblemApiService>();
   }
 
   @override
@@ -374,6 +377,20 @@ class _ProblemViewState extends State<ProblemView> {
     return SubmissionsPaginationDataTableWidget(
       pageSize: Constants.pageSize,
       filter: GetSubmissionsPageFilter(problemID: problem!.problemID),
+      onProblemTitleTap: (problemTitle, problemID) async {
+        ProblemModel problemModel =
+        await problemApiService.getProblemByID(problemID);
+        Navigator.of(
+          context,
+        ).pushNamed(ProblemView.id, arguments: problemModel);
+      },
+      onUsernameTap: (username, userID) async {
+        UserModel userModel = await userApiService.getUserByID(userID);
+        Navigator.of(context).pushNamed(
+          ProfileView.id,
+          arguments: userModel,
+        );
+      },
     );
   }
 

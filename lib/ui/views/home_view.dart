@@ -51,7 +51,7 @@ class _HomeViewState extends State<HomeView> {
               children: [
                 SizedBox(width: 8),
                 Text(
-                  "Skills ",
+                  "S",
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -59,8 +59,27 @@ class _HomeViewState extends State<HomeView> {
                   ),
                 ),
                 Text(
-                  "Overflow",
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  "kills ",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                Text(
+                  "O",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
+                  ),
+                ),
+                Text(
+                  "verflow",
+                  style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black),
                 ),
                 Spacer(),
                 Padding(
@@ -108,9 +127,7 @@ class _HomeViewState extends State<HomeView> {
                   ),
                 ),
                 TabModel(
-                  tabText: "Request Logs",
-                  tabContent: RequestApiLogsView()
-                ),
+                    tabText: "Request Logs", tabContent: RequestApiLogsView()),
               ],
             ),
           ),

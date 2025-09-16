@@ -39,6 +39,7 @@ import 'package:problem_solving_dashboard/view_models/submission/get_submissions
 import 'package:problem_solving_dashboard/view_models/submission/submit_view_model.dart';
 import 'package:problem_solving_dashboard/view_models/tag/tags_view_model.dart';
 import 'package:problem_solving_dashboard/view_models/test_case/get_all_test_cases_view_model.dart';
+import 'package:problem_solving_dashboard/view_models/user/change_password_view_model.dart';
 import 'package:problem_solving_dashboard/view_models/user/get_user_by_username_view_model.dart';
 
 // import 'package:problem_solving_dashboard/view_models/user/get_user_by_username_view_model.dart';
@@ -205,6 +206,18 @@ void main() async {
                   (updateUserViewModel?..userApiService = userApiService) ??
                   UpdateUserViewModel(userApiService: userApiService),
         ),
+
+        ChangeNotifierProxyProvider<UserApiService, ChangePasswordViewModel>(
+          create:
+              (context) => ChangePasswordViewModel(
+            userApiService: context.read<UserApiService>(),
+          ),
+          update:
+              (context, userApiService, changePasswordViewModel) =>
+          (changePasswordViewModel?..userApiService = userApiService) ??
+              ChangePasswordViewModel(userApiService: userApiService),
+        ),
+
         ChangeNotifierProxyProvider<UserApiService, GetUserByUsernameViewModel>(
           create:
               (context) => GetUserByUsernameViewModel(

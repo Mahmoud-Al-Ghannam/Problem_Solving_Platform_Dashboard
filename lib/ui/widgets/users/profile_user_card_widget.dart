@@ -3,6 +3,7 @@ import 'package:problem_solving_dashboard/enums.dart';
 import 'package:problem_solving_dashboard/helper_methods.dart';
 import 'package:problem_solving_dashboard/models/statistics/user_statistics_model.dart';
 import 'package:problem_solving_dashboard/models/users/user_model.dart';
+import 'package:problem_solving_dashboard/ui/widgets/users/change_password_widget.dart';
 
 import '../../../constants.dart';
 
@@ -10,6 +11,7 @@ class ProfileUserCardWidget extends StatelessWidget {
   final UserModel user;
   final UserStatisticsModel userStatistics;
   final Function()? onEditImage, onClearImage;
+  final bool showChangePasswordSection;
 
   const ProfileUserCardWidget({
     super.key,
@@ -17,6 +19,7 @@ class ProfileUserCardWidget extends StatelessWidget {
     this.onEditImage,
     this.onClearImage,
     required this.userStatistics,
+    this.showChangePasswordSection = false,
   });
 
   @override
@@ -27,100 +30,105 @@ class ProfileUserCardWidget extends StatelessWidget {
         color: Colors.white,
         child: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Column(
-            children: [
-              Spacer(),
-              SizedBox(height: 16),
-              _buildImageProfile(),
-              SizedBox(height: 8),
-              Text(
-                user.userID.toString(),
-                style: TextStyle(
-                  color: Colors.red,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                user.username,
-                style: TextStyle(
-                  color: Colors.blue,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
-              ),
-              SizedBox(height: 4),
-              Container(
-                padding: EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: Colors.green.shade400,
-                ),
-                child: Text(
-                  user.role.name,
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(height: 16),
+                _buildImageProfile(),
+                SizedBox(height: 8),
+                Text(
+                  user.userID.toString(),
                   style: TextStyle(
-                    color: Colors.white,
+                    color: Colors.red,
                     fontWeight: FontWeight.bold,
-                    fontSize: 10,
+                    fontSize: 20,
                   ),
                 ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Creation Date:",
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                SizedBox(height: 4),
+                Text(
+                  user.username,
+                  style: TextStyle(
+                    color: Colors.blue,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
                   ),
-                  Text(formatDateTime(user.createdAt, "YYYY-MM-dd")),
-                ],
-              ),
-              Divider(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Activation:",
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 4),
+                Container(
+                  padding: EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.green.shade400,
                   ),
-                  user.isActive
-                      ? Text("Active", style: TextStyle(color: Colors.green))
-                      : Text("Inactive", style: TextStyle(color: Colors.red)),
-                ],
-              ),
-              SizedBox(height: 32),
-              Wrap(
-                children: [
-                  Expanded(
-                    child: _buildStatisticItem(
-                      "Problems Added",
-                      userStatistics.numberOfCreatedProblem.toString(),
+                  child: Text(
+                    user.role.name,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
                     ),
                   ),
-                  Expanded(
-                    child: _buildStatisticItem(
-                      "Problems Solved",
-                      userStatistics.numberOfSolvedProblem.toString(),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "Creation Date:",
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                  ),
-                  Expanded(
-                    child: _buildStatisticItem(
-                      "Total Submissions",
-                      userStatistics.numberOfSubmissions.toString(),
+                    Text(formatDateTime(user.createdAt, "YYYY-MM-dd")),
+                  ],
+                ),
+                Divider(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "Activation:",
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                  ),
-                  Expanded(
-                    child: _buildStatisticItem(
-                      "Acceptance Rate",
-                      "${(userStatistics.acceptanceRate * 100).round()}%",
+                    user.isActive
+                        ? Text("Active", style: TextStyle(color: Colors.green))
+                        : Text("Inactive", style: TextStyle(color: Colors.red)),
+                  ],
+                ),
+                SizedBox(height: 32),
+                Wrap(
+                  children: [
+                    Expanded(
+                      child: _buildStatisticItem(
+                        "Problems Added",
+                        userStatistics.numberOfCreatedProblem.toString(),
+                      ),
                     ),
+                    Expanded(
+                      child: _buildStatisticItem(
+                        "Problems Solved",
+                        userStatistics.numberOfSolvedProblem.toString(),
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildStatisticItem(
+                        "Total Submissions",
+                        userStatistics.numberOfSubmissions.toString(),
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildStatisticItem(
+                        "Acceptance Rate",
+                        "${(userStatistics.acceptanceRate * 100).round()}%",
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 16),
+                if (showChangePasswordSection)
+                  ExpansionTile(
+                    title: Text("Change Password"),
+                    children: [ChangePasswordWidget()],
                   ),
-                ],
-              ),
-              SizedBox(height: 16),
-              Spacer(),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -136,10 +144,9 @@ class ProfileUserCardWidget extends StatelessWidget {
           child: CircleAvatar(
             radius: 60,
             backgroundColor: Colors.lightBlue.shade100,
-            backgroundImage:
-                user.image == null
-                    ? AssetImage(Constants.defaultProfileImage) as ImageProvider
-                    : NetworkImage(user.image!),
+            backgroundImage: user.image == null
+                ? AssetImage(Constants.defaultProfileImage) as ImageProvider
+                : NetworkImage(user.image!),
           ),
         ),
         Row(
